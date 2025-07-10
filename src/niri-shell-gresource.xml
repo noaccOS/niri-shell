@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/org/noaccos/NiriShell">
+    <file>niri-shell.css</file>
+    <file preprocess="xml-stripblanks">bar/window.ui</file>
+  </gresource>
+</gresources>
+
