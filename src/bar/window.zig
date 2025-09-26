@@ -3,6 +3,7 @@ const gtk = @import("gtk");
 const astal = @import("astal");
 const mpris = @import("astalmpris");
 const astalbattery = @import("astalbattery");
+const astalwp = @import("astalwp");
 const glib = @import("glib");
 const std = @import("std");
 
@@ -45,12 +46,18 @@ pub const Window = extern struct {
         const win_gobject = win.as(gobject.Object);
         const interval = glib.timeoutAdd(1000, &updateTimer, win_anyopaque);
         const new_value = gobject.ext.Value.newFrom(interval);
-        gobject.Object.setProperty(win_gobject, "interval", &new_value);
+        win_gobject.setProperty("interval", &new_value);
 
         const battery = astalbattery.getDefault();
         const battery_gobject = battery.as(gobject.Object);
-        _ = gobject.Object.bindProperty(battery_gobject, "is-present", win_gobject, "battery-visible", gobject.BindingFlags.flags_sync_create);
-        _ = gobject.Object.bindProperty(battery_gobject, "icon-name", win_gobject, "battery-icon", gobject.BindingFlags.flags_sync_create);
+        _ = battery_gobject.bindProperty("is-present", win_gobject, "battery-visible", gobject.BindingFlags.flags_sync_create);
+        _ = battery_gobject.bindProperty("icon-name", win_gobject, "battery-icon", gobject.BindingFlags.flags_sync_create);
+
+        // volume
+        const wp = astalwp.getDefault();
+        const speaker = wp.getDefaultSpeaker();
+        const speaker_gobject = speaker.as(gobject.Object);
+        _ = speaker_gobject.bindProperty("volume-icon", win_gobject, "volume-icon", gobject.BindingFlags.flags_sync_create);
     }
 
     fn dispose(win: *Window) callconv(.c) void {
