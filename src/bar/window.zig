@@ -44,6 +44,7 @@ pub const Window = extern struct {
         gtk.Widget.initTemplate(win.as(gtk.Widget));
         const win_anyopaque: *anyopaque = @ptrCast(@alignCast(win));
         const win_gobject = win.as(gobject.Object);
+        _ = updateTimer(win_anyopaque);
         const interval = glib.timeoutAdd(1000, &updateTimer, win_anyopaque);
         const new_value = gobject.ext.Value.newFrom(interval);
         win_gobject.setProperty("interval", &new_value);
