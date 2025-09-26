@@ -38,6 +38,11 @@ template $Window: Astal.Window {
             }
 
             Image {
+                visible: bind template.microphone-visible;
+                icon-name: bind template.microphone-icon;
+            }
+
+            Image {
                 icon-name: bind template.volume-icon;
             }
 

@@ -18,6 +18,8 @@ pub const Window = extern struct {
         volume_icon: ?[:0]const u8,
         battery_visible: bool,
         battery_icon: ?[:0]const u8,
+        microphone_visible: bool,
+        microphone_icon: ?[:0]const u8,
         bluetooth_visible: bool,
         interval: c_uint,
         // player: mpris.Player,
@@ -40,6 +42,12 @@ pub const Window = extern struct {
         return gobject.ext.as(T, win);
     }
 
+    pub fn syncMicState(_: *gobject.Binding, mic_state: *const gobject.Value, visible_property: *gobject.Value, _: ?*anyopaque) callconv(.c) c_int {
+        const visible = mic_state.getEnum() == @intFromEnum(astalwp.NodeState.running);
+        visible_property.setBoolean(@intFromBool(visible));
+        return @intFromBool(true);
+    }
+
     fn init(win: *Window, _: *Class) callconv(.c) void {
         gtk.Widget.initTemplate(win.as(gtk.Widget));
         const win_anyopaque: *anyopaque = @ptrCast(@alignCast(win));
@@ -59,6 +67,13 @@ pub const Window = extern struct {
         const speaker = wp.getDefaultSpeaker();
         const speaker_gobject = speaker.as(gobject.Object);
         _ = speaker_gobject.bindProperty("volume-icon", win_gobject, "volume-icon", gobject.BindingFlags.flags_sync_create);
+
+        // mic
+        const mic = wp.getDefaultMicrophone();
+        const mic_gobjct = mic.as(gobject.Object);
+        const syncMicStateFunction: ?*const fn (*gobject.Binding, *const gobject.Value, *gobject.Value, ?*anyopaque) callconv(.c) c_int = &syncMicState;
+        _ = mic_gobjct.bindPropertyFull("state", win_gobject, "microphone-visible", gobject.BindingFlags.flags_sync_create, syncMicStateFunction, null, null, null);
+        _ = mic_gobjct.bindProperty("volume-icon", win_gobject, "microphone-icon", gobject.BindingFlags.flags_sync_create);
     }
 
     fn dispose(win: *Window) callconv(.c) void {
@@ -132,6 +147,22 @@ pub const Window = extern struct {
                 .accessor = gobject.ext.privateFieldAccessor(Window, Private, &Private.offset, "battery_icon"),
             });
         };
+        pub const microphone_visible = struct {
+            pub const name = "microphone-visible";
+            const impl = gobject.ext.defineProperty(name, Window, bool, .{
+                .nick = "microphone visible?",
+                .default = false,
+                .accessor = gobject.ext.privateFieldAccessor(Window, Private, &Private.offset, "microphone_visible"),
+            });
+        };
+        pub const microphone_icon = struct {
+            pub const name = "microphone-icon";
+            const impl = gobject.ext.defineProperty(name, Window, ?[:0]const u8, .{
+                .nick = "microphone Icon",
+                .default = null,
+                .accessor = gobject.ext.privateFieldAccessor(Window, Private, &Private.offset, "microphone_icon"),
+            });
+        };
         pub const bluetooth_visible = struct {
             pub const name = "bluetooth-visible";
             const impl = gobject.ext.defineProperty(name, Window, bool, .{
@@ -182,6 +213,8 @@ pub const Window = extern struct {
                 properties.battery_icon.impl,
                 properties.bluetooth_visible.impl,
                 properties.interval.impl,
+                properties.microphone_visible.impl,
+                properties.microphone_icon.impl,
             });
 
             // class.bindTemplateChildPrivate("button", .{});
