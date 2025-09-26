@@ -1,5 +1,5 @@
 const Bar = @import("./bar/window.zig").Window;
-const astal = @import("astal4");
+const astal = @import("astal");
 const gio = @import("gio");
 const gobject = @import("gobject");
 const gtk = @import("gtk");
@@ -25,7 +25,7 @@ pub const Application = extern struct {
     }
 
     fn activateImpl(app: *Application) callconv(.c) void {
-        const win = Bar.new(app);
+        const win = Bar.new(app.as(gtk.Application));
 
         gtk.Window.present(win.as(gtk.Window));
     }

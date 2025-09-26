@@ -57,17 +57,17 @@ pub fn build(b: *std.Build) !void {
     });
 
     exe.linkLibC();
-    exe.linkSystemLibrary("astal-4-4.0");
-    exe.linkSystemLibrary("astal-battery-0.1");
-    exe.linkSystemLibrary("astal-io-0.1");
-    exe.linkSystemLibrary("astal-mpris-0.1");
-    exe.linkSystemLibrary("astal-network-0.1");
-    exe.linkSystemLibrary("astal-niri-0.1");
-    exe.linkSystemLibrary("astal-tray-0.1");
-    exe.linkSystemLibrary("astal-wireplumber-0.1");
-    exe.linkSystemLibrary("glib-2.0");
-    exe.linkSystemLibrary("gobject-2.0");
-    exe.linkSystemLibrary("gtk4");
+    // exe.linkSystemLibrary("astal-4-4.0");
+    // exe.linkSystemLibrary("astal-battery-0.1");
+    // exe.linkSystemLibrary("astal-io-0.1");
+    // exe.linkSystemLibrary("astal-mpris-0.1");
+    // exe.linkSystemLibrary("astal-network-0.1");
+    // // exe.linkSystemLibrary("astal-niri-0.1");
+    // exe.linkSystemLibrary("astal-tray-0.1");
+    // exe.linkSystemLibrary("astal-wireplumber-0.1");
+    // exe.linkSystemLibrary("glib-2.0");
+    // exe.linkSystemLibrary("gobject-2.0");
+    // exe.linkSystemLibrary("gtk4");
     // exe.linkSystemLibrary("libadwaita-1");
 
     exe.root_module.addImport("cairo", gobject.module("cairo1"));
@@ -79,6 +79,8 @@ pub fn build(b: *std.Build) !void {
     exe.root_module.addImport("pangocairo", gobject.module("pangocairo1"));
     exe.root_module.addImport("pango", gobject.module("pango1"));
     exe.root_module.addImport("astal", gobject.module("astal4"));
+    exe.root_module.addImport("astalio", gobject.module("astalio0"));
+    exe.root_module.addImport("astalmpris", gobject.module("astalmpris0"));
     // exe.root_module.addImport("pretty", pretty.module("pretty"));
 
     b.installArtifact(exe);

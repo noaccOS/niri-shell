@@ -38,7 +38,7 @@
     .dependencies = .{
         .gobject = .{
             .url = "/home/noaccos/src/zig-gobject/zig-out/bindings/",
-            .hash = "gobject-0.3.0-Skun7M6d6wA8GTIP0fftVQEbGgLcq4NrPPTxq29FjPrn",
+            .hash = "gobject-0.3.0-Skun7P6d6wAuy3WdxvU-BhZfXkBhhV3sJwuxkUaFFX14",
         },
     },
     .paths = .{

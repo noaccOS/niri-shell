@@ -6,7 +6,7 @@
     systems.url = "github:nix-systems/default";
     flake-parts.url = "github:hercules-ci/flake-parts";
     flake-parts.inputs.nixpkgs-lib.follows = "nixpkgs";
-    astal.url = "github:sameoldlab/astal?ref=feat/niri";
+    astal.url = "github:Aylur/astal";
     astal.inputs.nixpkgs.follows = "nixpkgs";
   };
 
@@ -28,7 +28,6 @@
             io
             mpris
             network
-            niri
             tray
             wireplumber
           ];
