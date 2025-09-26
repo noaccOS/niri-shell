@@ -2,6 +2,7 @@ const gobject = @import("gobject");
 const gtk = @import("gtk");
 const astal = @import("astal");
 const mpris = @import("astalmpris");
+const astalbattery = @import("astalbattery");
 const glib = @import("glib");
 const std = @import("std");
 
@@ -14,6 +15,7 @@ pub const Window = extern struct {
         clock: ?[:0]const u8,
         network_icon: ?[:0]const u8,
         volume_icon: ?[:0]const u8,
+        battery_visible: bool,
         battery_icon: ?[:0]const u8,
         bluetooth_visible: bool,
         interval: c_uint,
@@ -40,9 +42,15 @@ pub const Window = extern struct {
     fn init(win: *Window, _: *Class) callconv(.c) void {
         gtk.Widget.initTemplate(win.as(gtk.Widget));
         const win_anyopaque: *anyopaque = @ptrCast(@alignCast(win));
+        const win_gobject = win.as(gobject.Object);
         const interval = glib.timeoutAdd(1000, &updateTimer, win_anyopaque);
         const new_value = gobject.ext.Value.newFrom(interval);
-        gobject.Object.setProperty(win.as(gobject.Object), "interval", &new_value);
+        gobject.Object.setProperty(win_gobject, "interval", &new_value);
+
+        const battery = astalbattery.getDefault();
+        const battery_gobject = battery.as(gobject.Object);
+        _ = gobject.Object.bindProperty(battery_gobject, "is-present", win_gobject, "battery-visible", gobject.BindingFlags.flags_sync_create);
+        _ = gobject.Object.bindProperty(battery_gobject, "icon-name", win_gobject, "battery-icon", gobject.BindingFlags.flags_sync_create);
     }
 
     fn dispose(win: *Window) callconv(.c) void {
@@ -100,6 +108,14 @@ pub const Window = extern struct {
                 .accessor = gobject.ext.privateFieldAccessor(Window, Private, &Private.offset, "volume_icon"),
             });
         };
+        pub const battery_visible = struct {
+            pub const name = "battery-visible";
+            const impl = gobject.ext.defineProperty(name, Window, bool, .{
+                .nick = "Battery visible?",
+                .default = false,
+                .accessor = gobject.ext.privateFieldAccessor(Window, Private, &Private.offset, "battery_visible"),
+            });
+        };
         pub const battery_icon = struct {
             pub const name = "battery-icon";
             const impl = gobject.ext.defineProperty(name, Window, ?[:0]const u8, .{
@@ -154,6 +170,7 @@ pub const Window = extern struct {
                 properties.clock.impl,
                 properties.network_icon.impl,
                 properties.volume_icon.impl,
+                properties.battery_visible.impl,
                 properties.battery_icon.impl,
                 properties.bluetooth_visible.impl,
                 properties.interval.impl,
