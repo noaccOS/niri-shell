@@ -82,6 +82,7 @@ pub fn build(b: *std.Build) !void {
     exe.root_module.addImport("astalmpris", gobject.module("astalmpris0"));
     exe.root_module.addImport("astalbattery", gobject.module("astalbattery0"));
     exe.root_module.addImport("astalwp", gobject.module("astalwp0"));
+    exe.root_module.addImport("astalnetwork", gobject.module("astalnetwork0"));
     // exe.root_module.addImport("pretty", pretty.module("pretty"));
 
     b.installArtifact(exe);

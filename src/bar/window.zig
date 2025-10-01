@@ -4,8 +4,11 @@ const astal = @import("astal");
 const mpris = @import("astalmpris");
 const astalbattery = @import("astalbattery");
 const astalwp = @import("astalwp");
+const astalnetwork = @import("astalnetwork");
 const glib = @import("glib");
 const std = @import("std");
+
+var networkBinding: ?*gobject.Binding = null;
 
 pub const Window = extern struct {
     parent_instance: Parent,
@@ -14,6 +17,7 @@ pub const Window = extern struct {
 
     pub const Private = struct {
         clock: ?[:0]const u8,
+        network_visible: bool,
         network_icon: ?[:0]const u8,
         volume_icon: ?[:0]const u8,
         battery_visible: bool,
@@ -48,6 +52,32 @@ pub const Window = extern struct {
         return @intFromBool(true);
     }
 
+    pub fn syncNetwork(_: *gobject.Binding, network_state: *const gobject.Value, visible: *gobject.Value, window: ?*anyopaque) callconv(.c) c_int {
+        if (networkBinding) |binding| {
+            binding.unbind();
+        }
+        const window_opaque = window orelse return @intFromBool(false);
+        const win_gobject: *gobject.Object = @ptrCast(@alignCast(window_opaque));
+        const network_state_enum: astalnetwork.Primary = @enumFromInt(network_state.getEnum());
+        std.debug.print("network: {d}", .{network_state.getEnum()});
+        switch (network_state_enum) {
+            astalnetwork.Primary.wifi => if (astalnetwork.getDefault().getWifi()) |wifi| {
+                networkBinding = wifi.as(gobject.Object).bindProperty("icon_name", win_gobject, "network-icon", gobject.BindingFlags.flags_sync_create);
+                visible.setBoolean(@intFromBool(true));
+            },
+            astalnetwork.Primary.wired => if (astalnetwork.getDefault().getWired()) |wired| {
+                networkBinding = wired.as(gobject.Object).bindProperty("icon-name", win_gobject, "network-icon", gobject.BindingFlags.flags_sync_create);
+                visible.setBoolean(@intFromBool(true));
+            },
+            else => {
+                networkBinding = null;
+                visible.setBoolean(@intFromBool(false));
+            },
+        }
+
+        return @intFromBool(true);
+    }
+
     fn init(win: *Window, _: *Class) callconv(.c) void {
         gtk.Widget.initTemplate(win.as(gtk.Widget));
         const win_anyopaque: *anyopaque = @ptrCast(@alignCast(win));
@@ -74,6 +104,11 @@ pub const Window = extern struct {
         const syncMicStateFunction: ?*const fn (*gobject.Binding, *const gobject.Value, *gobject.Value, ?*anyopaque) callconv(.c) c_int = &syncMicState;
         _ = mic_gobjct.bindPropertyFull("state", win_gobject, "microphone-visible", gobject.BindingFlags.flags_sync_create, syncMicStateFunction, null, null, null);
         _ = mic_gobjct.bindProperty("volume-icon", win_gobject, "microphone-icon", gobject.BindingFlags.flags_sync_create);
+
+        // network
+        const network = astalnetwork.getDefault();
+        const syncNetworkFunction: ?*const fn (*gobject.Binding, *const gobject.Value, *gobject.Value, ?*anyopaque) callconv(.c) c_int = &syncNetwork;
+        _ = network.as(gobject.Object).bindPropertyFull("primary", win_gobject, "network-visible", gobject.BindingFlags.flags_sync_create, syncNetworkFunction, null, @ptrCast(@alignCast(win_gobject)), null);
     }
 
     fn dispose(win: *Window) callconv(.c) void {
@@ -113,6 +148,14 @@ pub const Window = extern struct {
                 .nick = "Clock",
                 .default = null,
                 .accessor = gobject.ext.privateFieldAccessor(Window, Private, &Private.offset, "clock"),
+            });
+        };
+        pub const network_visible = struct {
+            pub const name = "network-visible";
+            const impl = gobject.ext.defineProperty(name, Window, bool, .{
+                .nick = "network visible?",
+                .default = false,
+                .accessor = gobject.ext.privateFieldAccessor(Window, Private, &Private.offset, "network_visible"),
             });
         };
         pub const network_icon = struct {
@@ -207,6 +250,7 @@ pub const Window = extern struct {
             class.as(gtk.WidgetClass).setTemplateFromResource("/org/noaccos/NiriShell/bar/window.ui");
             gobject.ext.registerProperties(class, &.{
                 properties.clock.impl,
+                properties.network_visible.impl,
                 properties.network_icon.impl,
                 properties.volume_icon.impl,
                 properties.battery_visible.impl,
