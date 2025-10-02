@@ -2,13 +2,13 @@ const gobject = @import("gobject");
 const gtk = @import("gtk");
 const astal = @import("astal");
 const mpris = @import("astalmpris");
-const astalbattery = @import("astalbattery");
-const astalwp = @import("astalwp");
-const astalnetwork = @import("astalnetwork");
+const battery = @import("../widgets/battery.zig");
+const clock = @import("../widgets/clock.zig");
+const speaker = @import("../widgets/speaker.zig");
+const microphone = @import("../widgets/microphone.zig");
+const network = @import("../widgets/network.zig");
 const glib = @import("glib");
 const std = @import("std");
-
-var networkBinding: ?*gobject.Binding = null;
 
 pub const Window = extern struct {
     parent_instance: Parent,
@@ -46,69 +46,15 @@ pub const Window = extern struct {
         return gobject.ext.as(T, win);
     }
 
-    pub fn syncMicState(_: *gobject.Binding, mic_state: *const gobject.Value, visible_property: *gobject.Value, _: ?*anyopaque) callconv(.c) c_int {
-        const visible = mic_state.getEnum() == @intFromEnum(astalwp.NodeState.running);
-        visible_property.setBoolean(@intFromBool(visible));
-        return @intFromBool(true);
-    }
-
-    pub fn syncNetwork(_: *gobject.Binding, network_state: *const gobject.Value, visible: *gobject.Value, window: ?*anyopaque) callconv(.c) c_int {
-        if (networkBinding) |binding| {
-            binding.unbind();
-        }
-        const window_opaque = window orelse return @intFromBool(false);
-        const win_gobject: *gobject.Object = @ptrCast(@alignCast(window_opaque));
-        const network_state_enum: astalnetwork.Primary = @enumFromInt(network_state.getEnum());
-        std.debug.print("network: {d}", .{network_state.getEnum()});
-        switch (network_state_enum) {
-            astalnetwork.Primary.wifi => if (astalnetwork.getDefault().getWifi()) |wifi| {
-                networkBinding = wifi.as(gobject.Object).bindProperty("icon_name", win_gobject, "network-icon", gobject.BindingFlags.flags_sync_create);
-                visible.setBoolean(@intFromBool(true));
-            },
-            astalnetwork.Primary.wired => if (astalnetwork.getDefault().getWired()) |wired| {
-                networkBinding = wired.as(gobject.Object).bindProperty("icon-name", win_gobject, "network-icon", gobject.BindingFlags.flags_sync_create);
-                visible.setBoolean(@intFromBool(true));
-            },
-            else => {
-                networkBinding = null;
-                visible.setBoolean(@intFromBool(false));
-            },
-        }
-
-        return @intFromBool(true);
-    }
-
     fn init(win: *Window, _: *Class) callconv(.c) void {
         gtk.Widget.initTemplate(win.as(gtk.Widget));
-        const win_anyopaque: *anyopaque = @ptrCast(@alignCast(win));
         const win_gobject = win.as(gobject.Object);
-        _ = updateTimer(win_anyopaque);
-        const interval = glib.timeoutAdd(1000, &updateTimer, win_anyopaque);
-        const new_value = gobject.ext.Value.newFrom(interval);
-        win_gobject.setProperty("interval", &new_value);
 
-        const battery = astalbattery.getDefault();
-        const battery_gobject = battery.as(gobject.Object);
-        _ = battery_gobject.bindProperty("is-present", win_gobject, "battery-visible", gobject.BindingFlags.flags_sync_create);
-        _ = battery_gobject.bindProperty("icon-name", win_gobject, "battery-icon", gobject.BindingFlags.flags_sync_create);
-
-        // volume
-        const wp = astalwp.getDefault();
-        const speaker = wp.getDefaultSpeaker();
-        const speaker_gobject = speaker.as(gobject.Object);
-        _ = speaker_gobject.bindProperty("volume-icon", win_gobject, "volume-icon", gobject.BindingFlags.flags_sync_create);
-
-        // mic
-        const mic = wp.getDefaultMicrophone();
-        const mic_gobjct = mic.as(gobject.Object);
-        const syncMicStateFunction: ?*const fn (*gobject.Binding, *const gobject.Value, *gobject.Value, ?*anyopaque) callconv(.c) c_int = &syncMicState;
-        _ = mic_gobjct.bindPropertyFull("state", win_gobject, "microphone-visible", gobject.BindingFlags.flags_sync_create, syncMicStateFunction, null, null, null);
-        _ = mic_gobjct.bindProperty("volume-icon", win_gobject, "microphone-icon", gobject.BindingFlags.flags_sync_create);
-
-        // network
-        const network = astalnetwork.getDefault();
-        const syncNetworkFunction: ?*const fn (*gobject.Binding, *const gobject.Value, *gobject.Value, ?*anyopaque) callconv(.c) c_int = &syncNetwork;
-        _ = network.as(gobject.Object).bindPropertyFull("primary", win_gobject, "network-visible", gobject.BindingFlags.flags_sync_create, syncNetworkFunction, null, @ptrCast(@alignCast(win_gobject)), null);
+        clock.init(win_gobject, "interval");
+        _ = battery.init(win_gobject, "battery-visible", "battery-icon");
+        _ = speaker.init(win_gobject, "volume-icon");
+        _ = microphone.init(win_gobject, "microphone-visible", "microphone-icon");
+        _ = network.init(win_gobject, "network-visible", "network-icon");
     }
 
     fn dispose(win: *Window) callconv(.c) void {
@@ -118,27 +64,6 @@ pub const Window = extern struct {
 
     fn private(win: *Window) *Private {
         return gobject.ext.impl_helpers.getPrivate(win, Private, Private.offset);
-    }
-
-    fn updateTimer(win: ?*anyopaque) callconv(.c) c_int {
-        const win_anyopaque = win orelse {
-            return @intFromBool(glib.SOURCE_CONTINUE);
-        };
-
-        const window: *Window = @ptrCast(@alignCast(win_anyopaque));
-
-        if (glib.DateTime.newNowLocal()) |now| {
-            // defer glib.free(now);
-
-            const new_clock = now.format("%a、%b%d日、%R").?;
-            const new_value = gobject.ext.Value.newFrom(new_clock);
-            // const old_value = &window.private().clock;
-            // defer glib.free(old_value);
-
-            gobject.Object.setProperty(window.as(gobject.Object), "clock", &new_value);
-        }
-
-        return @intFromBool(glib.SOURCE_CONTINUE);
     }
 
     pub const properties = struct {
