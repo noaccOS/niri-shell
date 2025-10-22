@@ -10,21 +10,25 @@ pub fn build(b: *std.Build) !void {
     blp.addArg("batch-compile");
     const blp_output = blp.addOutputDirectoryArg("src");
     blp.addDirectoryArg(b.path("src"));
-    blp.addFileArg(b.path("src/bar/window.blp"));
+    blp.addFileArg(b.path("src/bar/top_bar/window.blp"));
+    blp.addFileArg(b.path("src/bar/bottom_bar/window.blp"));
+    blp.addFileArg(b.path("src/bar/left_bar/window.blp"));
+    blp.addFileArg(b.path("src/bar/right_bar/window.blp"));
+    blp.addFileArg(b.path("src/bar/corner/top_left_corner_window.blp"));
+    blp.addFileArg(b.path("src/bar/corner/top_right_corner_window.blp"));
+    blp.addFileArg(b.path("src/bar/corner/bottom_left_corner_window.blp"));
+    blp.addFileArg(b.path("src/bar/corner/bottom_right_corner_window.blp"));
 
     const scss = b.addSystemCommand(&.{"sass"});
     scss.addFileArg(b.path("src/niri-shell.scss"));
-    scss.addFileInput(b.path("src/bar/window.scss"));
+    scss.addFileInput(b.path("src/bar/top_bar/window.scss"));
+    scss.addFileInput(b.path("src/bar/bottom_bar/window.scss"));
+    scss.addFileInput(b.path("src/bar/left_bar/window.scss"));
+    scss.addFileInput(b.path("src/bar/right_bar/window.scss"));
+    scss.addFileInput(b.path("src/bar/corner/window.scss"));
     const css_output = scss.addOutputFileArg("src/niri-shell.css");
 
     _ = scss.captureStdErr();
-
-    //   {
-    //     "directory": "/home/noaccos/src/astal/examples/gtk4/simple-bar/py/aaa",
-    //     "command": "/nix/store/xiwx6867gn8yzy575hkyszdkmyv2i59r-glib-2.82.5-dev/bin/glib-compile-resources ../src/gresource.xml --sourcedir src --sourcedir ../src --internal --generate --target src/data.gresource --dependency-file src/data.gresource.d",
-    //     "file": "../src/gresource.xml",
-    //     "output": "src/data.gresource"
-    //   },
 
     const glib_resources = b.addSystemCommand(&.{"glib-compile-resources"});
     glib_resources.addFileArg(b.path("src/niri-shell-gresource.xml"));

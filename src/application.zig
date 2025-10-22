@@ -1,7 +1,9 @@
-const Bar = @import("./bar/window.zig").Window;
 const astal = @import("astal");
+const bar = @import("./bar/bar.zig");
 const gio = @import("gio");
+const glib = @import("glib");
 const gobject = @import("gobject");
+const gdk = @import("gdk");
 const gtk = @import("gtk");
 
 pub const Application = extern struct {
@@ -25,9 +27,14 @@ pub const Application = extern struct {
     }
 
     fn activateImpl(app: *Application) callconv(.c) void {
-        const win = Bar.new(app.as(gtk.Application));
+        const gtk_app = app.as(gtk.Application);
+        if (gdk.Display.getDefault()) |display| {
+            const provider = gtk.CssProvider.new();
+            provider.loadFromResource("/org/noaccos/NiriShell/niri-shell.css");
+            gtk.StyleContext.addProviderForDisplay(display, provider.as(gtk.StyleProvider), gtk.STYLE_PROVIDER_PRIORITY_USER);
+        }
 
-        gtk.Window.present(win.as(gtk.Window));
+        bar.show(gtk_app);
     }
 
     pub const Class = extern struct {

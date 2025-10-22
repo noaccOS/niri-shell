@@ -1,1 +1,5 @@
-@import "bar/window.scss";
+@import "bar/top_bar/window.scss";
+@import "bar/bottom_bar/window.scss";
+@import "bar/left_bar/window.scss";
+@import "bar/right_bar/window.scss";
+@import "bar/corner/window.scss";

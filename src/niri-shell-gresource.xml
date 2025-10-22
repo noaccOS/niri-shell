@@ -2,7 +2,14 @@
 <gresources>
   <gresource prefix="/org/noaccos/NiriShell">
     <file>niri-shell.css</file>
-    <file preprocess="xml-stripblanks">bar/window.ui</file>
+    <file preprocess="xml-stripblanks">bar/top_bar/window.ui</file>
+    <file preprocess="xml-stripblanks">bar/bottom_bar/window.ui</file>
+    <file preprocess="xml-stripblanks">bar/left_bar/window.ui</file>
+    <file preprocess="xml-stripblanks">bar/right_bar/window.ui</file>
+    <file preprocess="xml-stripblanks">bar/corner/top_left_corner_window.ui</file>
+    <file preprocess="xml-stripblanks">bar/corner/top_right_corner_window.ui</file>
+    <file preprocess="xml-stripblanks">bar/corner/bottom_left_corner_window.ui</file>
+    <file preprocess="xml-stripblanks">bar/corner/bottom_right_corner_window.ui</file>
   </gresource>
 </gresources>
 

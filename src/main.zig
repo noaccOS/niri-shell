@@ -3,7 +3,6 @@ const gio = @import("gio");
 const gtk = @import("gtk");
 
 const Application = @import("./application.zig").Application;
-const Window = @import("./bar/window.zig").Window;
 
 const Error = error{ ResourceNotFound, ResourceLoadFailed };
 
@@ -57,21 +56,6 @@ pub fn main() !void {
 
     try register_niri_panel_resources(arena.allocator());
 
-    // const app: *c.AstalApplication = c.astal_application_new();
-    // const gtkApp: *gtk.Application = @ptrCast(app);
-
-    // const window = Window.new(gtkApp);
-
-    // gtkApp.addWindow(window.as(gtk.Window));
-    // gtk.Window.present(window.as(gtk.Window));
     const status = gio.Application.run(Application.new().as(gio.Application), @intCast(std.os.argv.len), std.os.argv.ptr);
     std.process.exit(@intCast(status));
-
-    // const app: *c.AstalApplication = c.astal_application_new();
-    // const gtkApp: *gtk.Application = @ptrCast(app);
-
-    // _ = gio.Application.signals.activate.connect(app.as(gio.Application), ?*anyopaque, &activate, null, .{});
-
-    // const status = gio.Application.run(app.as(gio.Application), @intCast(std.os.argv.len), std.os.argv.ptr);
-    // std.process.exit(0);
 }

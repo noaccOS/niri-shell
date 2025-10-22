@@ -1,0 +1,35 @@
+$fg-color: #{"@theme_fg_color"};
+$bg-color: #{"@theme_bg_color"};
+
+.top-left-corner {
+  background: radial-gradient(
+    circle at 100% 100%, 
+    transparent 12px,
+    $bg-color 12px
+  );
+}
+
+.top-right-corner {
+  background: radial-gradient(
+    circle at 0% 100%, 
+    transparent 12px,
+    $bg-color 12px
+  );
+}
+
+.bottom-left-corner {
+  background: radial-gradient(
+    circle at 100% 0%, 
+    transparent 12px,
+    $bg-color 12px
+  );
+}
+
+.bottom-right-corner {
+  background: radial-gradient(
+    circle at 0% 0%, 
+    transparent 12px,
+    $bg-color 12px
+  );
+}
+

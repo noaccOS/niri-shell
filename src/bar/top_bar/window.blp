@@ -1,7 +1,7 @@
 using Gtk 4.0;
 using Astal 4.0;
 
-template $Window: Astal.Window {
+template $TopWindow: Astal.Window {
     CenterBox centerbox {
         start-widget: Box {
             Box workspaces {
@@ -11,6 +11,8 @@ template $Window: Astal.Window {
 
         center-widget: Box {
             MenuButton {
+                styles ["bar-button"]
+
                 Label {
                     label: bind template.clock;
                 }

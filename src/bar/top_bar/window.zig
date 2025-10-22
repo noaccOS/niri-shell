@@ -2,15 +2,17 @@ const gobject = @import("gobject");
 const gtk = @import("gtk");
 const astal = @import("astal");
 const mpris = @import("astalmpris");
-const battery = @import("../widgets/battery.zig");
-const clock = @import("../widgets/clock.zig");
-const speaker = @import("../widgets/speaker.zig");
-const microphone = @import("../widgets/microphone.zig");
-const network = @import("../widgets/network.zig");
+const battery = @import("../../widgets/battery.zig");
+const clock = @import("../../widgets/clock.zig");
+const speaker = @import("../../widgets/speaker.zig");
+const microphone = @import("../../widgets/microphone.zig");
+const network = @import("../../widgets/network.zig");
 const glib = @import("glib");
 const std = @import("std");
 
-pub const Window = extern struct {
+pub const Window = TopWindow;
+
+pub const TopWindow = extern struct {
     parent_instance: Parent,
 
     pub const Parent = astal.Window;
@@ -47,7 +49,11 @@ pub const Window = extern struct {
     }
 
     fn init(win: *Window, _: *Class) callconv(.c) void {
-        gtk.Widget.initTemplate(win.as(gtk.Widget));
+        const win_widget = win.as(gtk.Widget);
+        win_widget.addCssClass("bar-window");
+        win_widget.addCssClass("top");
+        win_widget.initTemplate();
+
         const win_gobject = win.as(gobject.Object);
 
         clock.init(win_gobject, "interval");
@@ -151,14 +157,6 @@ pub const Window = extern struct {
         };
     };
 
-    // fn handleIncremented(_: *ExampleButton, new_value: c_uint, _: ?*anyopaque) callconv(.c) void {
-    //     std.debug.print("New button value: {}\n", .{new_value});
-    // }
-
-    // fn private(win: *ExampleApplicationWindow) *Private {
-    //     return gobject.ext.impl_helpers.getPrivate(win, Private, Private.offset);
-    // }
-
     pub const Class = extern struct {
         parent_class: Parent.Class,
 
@@ -172,7 +170,7 @@ pub const Window = extern struct {
 
         fn init(class: *Class) callconv(.c) void {
             gobject.Object.virtual_methods.dispose.implement(class, &dispose);
-            class.as(gtk.WidgetClass).setTemplateFromResource("/org/noaccos/NiriShell/bar/window.ui");
+            class.as(gtk.WidgetClass).setTemplateFromResource("/org/noaccos/NiriShell/bar/top_bar/window.ui");
             gobject.ext.registerProperties(class, &.{
                 properties.clock.impl,
                 properties.network_visible.impl,
@@ -185,12 +183,6 @@ pub const Window = extern struct {
                 properties.microphone_visible.impl,
                 properties.microphone_icon.impl,
             });
-
-            // class.bindTemplateChildPrivate("button", .{});
         }
-
-        // fn bindTemplateChildPrivate(class: *Class, comptime name: [:0]const u8, comptime options: gtk.ext.BindTemplateChildOptions) void {
-        //     gtk.ext.impl_helpers.bindTemplateChildPrivate(class, name, Private, Private.offset, options);
-        // }
     };
 };
