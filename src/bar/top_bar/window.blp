@@ -36,8 +36,13 @@ template $TopWindow: Astal.Window {
             }
 
             Image {
-                visible: bind template.network-visible;
-                icon-name: bind template.network-icon;
+                visible: bind template.wifi-visible;
+                icon-name: bind template.wifi-icon;
+            }
+
+            Image {
+                visible: bind template.wired-visible;
+                icon-name: bind template.wired-icon;
             }
 
             Image {

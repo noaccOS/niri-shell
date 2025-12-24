@@ -19,8 +19,10 @@ pub const TopWindow = extern struct {
 
     pub const Private = struct {
         clock: ?[:0]const u8,
-        network_visible: bool,
-        network_icon: ?[:0]const u8,
+        wifi_visible: bool,
+        wifi_icon: ?[:0]const u8,
+        wired_visible: bool,
+        wired_icon: ?[:0]const u8,
         volume_icon: ?[:0]const u8,
         battery_visible: bool,
         battery_icon: ?[:0]const u8,
